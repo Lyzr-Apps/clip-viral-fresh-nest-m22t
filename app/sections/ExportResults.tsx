@@ -1,12 +1,12 @@
 'use client'
 
-import React from 'react'
+import React, { useCallback } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Separator } from '@/components/ui/separator'
-import { FiArrowLeft, FiDownload, FiPackage, FiMonitor, FiFilm, FiType, FiInfo } from 'react-icons/fi'
+import { FiArrowLeft, FiDownload, FiPackage, FiMonitor, FiFilm, FiType, FiInfo, FiCheck } from 'react-icons/fi'
 import { BsTiktok, BsYoutube, BsInstagram } from 'react-icons/bs'
 
 interface ExportItem {
@@ -77,9 +77,102 @@ function renderMarkdown(text: string) {
   )
 }
 
+function triggerDownload(content: string, filename: string, mimeType: string) {
+  const blob = new Blob([content], { type: mimeType })
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = filename
+  document.body.appendChild(a)
+  a.click()
+  document.body.removeChild(a)
+  URL.revokeObjectURL(url)
+}
+
 export default function ExportResults({ exportResult, onBack, onBackToDashboard, sampleMode }: ExportResultsProps) {
   const data = sampleMode ? SAMPLE_EXPORTS : exportResult
   const exports = Array.isArray(data?.exports) ? data.exports : []
+
+  const [downloadedIds, setDownloadedIds] = React.useState<Set<number>>(new Set())
+
+  const handleDownloadSingle = useCallback((exp: ExportItem, idx: number) => {
+    const exportConfig = {
+      clip_title: exp.clip_title ?? `Export_${idx + 1}`,
+      segment_id: exp.segment_id,
+      platform: exp.platform,
+      video_specs: {
+        resolution: exp.resolution,
+        aspect_ratio: exp.aspect_ratio,
+        frame_rate: exp.frame_rate,
+        codec: exp.codec,
+        bitrate: exp.bitrate,
+        estimated_file_size: exp.estimated_file_size,
+      },
+      subtitles: {
+        font: exp.subtitle_font,
+        position: exp.subtitle_position,
+        style: exp.subtitle_style,
+      },
+      watermark: {
+        position: exp.watermark_position,
+        opacity: exp.watermark_opacity,
+      },
+      safe_zone_notes: exp.safe_zone_notes,
+      quality_notes: exp.quality_notes,
+      platform_requirements: exp.platform_requirements,
+      output_file_name: exp.file_name,
+    }
+    const filename = exp.file_name
+      ? exp.file_name.replace(/\.(mp4|mov|avi|mkv)$/i, '.json')
+      : `export_${exp.segment_id ?? idx}_${(exp.platform ?? 'unknown').toLowerCase().replace(/\s+/g, '_')}.json`
+    triggerDownload(JSON.stringify(exportConfig, null, 2), filename, 'application/json')
+    setDownloadedIds(prev => new Set(prev).add(idx))
+  }, [])
+
+  const handleDownloadAll = useCallback(() => {
+    const allConfigs = exports.map((exp, idx) => ({
+      clip_title: exp.clip_title ?? `Export_${idx + 1}`,
+      segment_id: exp.segment_id,
+      platform: exp.platform,
+      video_specs: {
+        resolution: exp.resolution,
+        aspect_ratio: exp.aspect_ratio,
+        frame_rate: exp.frame_rate,
+        codec: exp.codec,
+        bitrate: exp.bitrate,
+        estimated_file_size: exp.estimated_file_size,
+      },
+      subtitles: {
+        font: exp.subtitle_font,
+        position: exp.subtitle_position,
+        style: exp.subtitle_style,
+      },
+      watermark: {
+        position: exp.watermark_position,
+        opacity: exp.watermark_opacity,
+      },
+      safe_zone_notes: exp.safe_zone_notes,
+      quality_notes: exp.quality_notes,
+      platform_requirements: exp.platform_requirements,
+      output_file_name: exp.file_name,
+    }))
+
+    const bundle = {
+      export_batch: true,
+      total_exports: data?.total_exports ?? exports.length,
+      total_estimated_size: data?.total_estimated_size ?? 'N/A',
+      export_summary: data?.export_summary ?? '',
+      generated_at: new Date().toISOString(),
+      configs: allConfigs,
+    }
+
+    triggerDownload(
+      JSON.stringify(bundle, null, 2),
+      `viralclip_export_bundle_${Date.now()}.json`,
+      'application/json'
+    )
+    setDownloadedIds(new Set(exports.map((_, i) => i)))
+  }, [exports, data])
 
   return (
     <div className="flex flex-col gap-4 p-6 w-full max-w-5xl mx-auto">
@@ -106,8 +199,8 @@ export default function ExportResults({ exportResult, onBack, onBackToDashboard,
         </Card>
         <Card className="rounded-none border-border">
           <CardContent className="py-3 px-4 text-center">
-            <Button variant="default" className="rounded-none text-sm font-semibold w-full" disabled={exports.length === 0}>
-              <FiPackage className="w-4 h-4 mr-2" /> Download All
+            <Button variant="default" className="rounded-none text-sm font-semibold w-full" disabled={exports.length === 0} onClick={handleDownloadAll}>
+              <FiPackage className="w-4 h-4 mr-2" /> Download All ({exports.length})
             </Button>
           </CardContent>
         </Card>
@@ -206,8 +299,17 @@ export default function ExportResults({ exportResult, onBack, onBackToDashboard,
                   </div>
                 )}
 
-                <Button variant="outline" size="sm" className="rounded-none w-full text-xs">
-                  <FiDownload className="w-3 h-3 mr-1.5" /> Download
+                <Button
+                  variant={downloadedIds.has(idx) ? 'secondary' : 'outline'}
+                  size="sm"
+                  className="rounded-none w-full text-xs"
+                  onClick={() => handleDownloadSingle(exp, idx)}
+                >
+                  {downloadedIds.has(idx) ? (
+                    <><FiCheck className="w-3 h-3 mr-1.5 text-accent" /> Downloaded</>
+                  ) : (
+                    <><FiDownload className="w-3 h-3 mr-1.5" /> Download Config</>
+                  )}
                 </Button>
               </CardContent>
             </Card>
