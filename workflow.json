@@ -1,0 +1,56 @@
+{
+  "app_name": "ViralClip AI",
+  "description": "AI-powered YouTube video analyzer that identifies viral-worthy clip segments, generates platform-optimized captions, predicts virality scores, and produces export configurations for TikTok, YouTube Shorts, and Instagram Reels.",
+  "workflow": {
+    "nodes": [
+      {"id": "input_node", "type": "Input", "label": "YouTube URL Input", "nodeCategory": "input"},
+      {"id": "manager_agent", "type": "Agent", "label": "Clip Discovery Manager", "nodeCategory": "agent", "agent_id": "69a26bb4e558069e826f03b0"},
+      {"id": "moment_detection_agent", "type": "Agent", "label": "Moment Detection Agent", "nodeCategory": "agent", "agent_id": "69a26b7fbac1ad931335b1fc"},
+      {"id": "caption_generator_agent", "type": "Agent", "label": "Caption Generator Agent", "nodeCategory": "agent", "agent_id": "69a26b7fcc44e0dcaf39e865"},
+      {"id": "viral_score_agent", "type": "Agent", "label": "Viral Score Predictor Agent", "nodeCategory": "agent", "agent_id": "69a26b90ad98307a3fb278c3"},
+      {"id": "clip_export_agent", "type": "Agent", "label": "Clip Export Agent", "nodeCategory": "agent", "agent_id": "69a26bb5e558069e826f03b2"},
+      {"id": "output_node", "type": "Output", "label": "Export Results", "nodeCategory": "end"}
+    ],
+    "edges": [
+      {"source": "input_node", "target": "manager_agent"},
+      {"source": "manager_agent", "target": "moment_detection_agent"},
+      {"source": "manager_agent", "target": "caption_generator_agent"},
+      {"source": "manager_agent", "target": "viral_score_agent"},
+      {"source": "manager_agent", "target": "clip_export_agent"},
+      {"source": "clip_export_agent", "target": "output_node"}
+    ]
+  },
+  "agents": [
+    {
+      "node_id": "manager_agent",
+      "agent_id": "69a26bb4e558069e826f03b0",
+      "name": "Clip Discovery Manager",
+      "type": "manager",
+      "managed_agents": ["69a26b7fbac1ad931335b1fc", "69a26b7fcc44e0dcaf39e865", "69a26b90ad98307a3fb278c3"]
+    },
+    {
+      "node_id": "moment_detection_agent",
+      "agent_id": "69a26b7fbac1ad931335b1fc",
+      "name": "Moment Detection Agent",
+      "type": "sub-agent"
+    },
+    {
+      "node_id": "caption_generator_agent",
+      "agent_id": "69a26b7fcc44e0dcaf39e865",
+      "name": "Caption Generator Agent",
+      "type": "sub-agent"
+    },
+    {
+      "node_id": "viral_score_agent",
+      "agent_id": "69a26b90ad98307a3fb278c3",
+      "name": "Viral Score Predictor Agent",
+      "type": "sub-agent"
+    },
+    {
+      "node_id": "clip_export_agent",
+      "agent_id": "69a26bb5e558069e826f03b2",
+      "name": "Clip Export Agent",
+      "type": "independent"
+    }
+  ]
+}

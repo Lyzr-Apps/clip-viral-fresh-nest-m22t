@@ -1,0 +1,43 @@
+{
+  "agent_name": "Clip Discovery Manager",
+  "agent_id": "69a26bb4e558069e826f03b0",
+  "agent_type": "json",
+  "accessor": "json",
+  "has_module_outputs": false,
+  "response_schema": {
+    "video_title": "string",
+    "video_url": "string",
+    "total_clips_found": "number",
+    "average_viral_score": "number",
+    "clips": [
+      {
+        "rank": "number",
+        "segment_id": "string",
+        "start_time": "string",
+        "end_time": "string",
+        "duration_seconds": "number",
+        "key_quote": "string",
+        "description": "string",
+        "viral_score": "number",
+        "hook_strength": "number",
+        "emotional_resonance": "number",
+        "shareability": "number",
+        "trend_alignment": "number",
+        "score_reasoning": "string",
+        "best_platform": "string",
+        "tiktok_caption": "string",
+        "youtube_shorts_caption": "string",
+        "instagram_reels_caption": "string",
+        "subtitle_text": "string",
+        "hook_line": "string",
+        "hashtags": ["string"],
+        "call_to_action": "string",
+        "content_type": "string",
+        "risk_factors": "string",
+        "audience_demographic": "string"
+      }
+    ],
+    "top_recommendations": "string",
+    "analysis_summary": "string"
+  }
+}

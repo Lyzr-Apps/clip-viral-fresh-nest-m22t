@@ -1,0 +1,21 @@
+{
+  "agent_name": "Caption Generator Agent",
+  "agent_id": "69a26b7fcc44e0dcaf39e865",
+  "agent_type": "json",
+  "accessor": "json",
+  "has_module_outputs": false,
+  "response_schema": {
+    "captions": [
+      {
+        "segment_id": "string",
+        "tiktok_caption": "string",
+        "youtube_shorts_caption": "string",
+        "instagram_reels_caption": "string",
+        "subtitle_text": "string",
+        "hook_line": "string",
+        "hashtags": ["string"],
+        "call_to_action": "string"
+      }
+    ]
+  }
+}
